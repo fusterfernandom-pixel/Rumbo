@@ -1,0 +1,28 @@
+const fs = require('node:fs');
+const vm = require('node:vm');
+const assert = require('node:assert/strict');
+const html = fs.readFileSync('index.html','utf8');
+const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)].map(m=>m[1]).filter(s=>s.trim());
+scripts.forEach(s=>new vm.Script(s));
+function extract(name,next) { return html.slice(html.indexOf('        function '+name+'('), html.indexOf('        '+next,html.indexOf('        function '+name+'('))); }
+const dateContext = {routesByDate:{saved:[{id:'existing',stops:[{id:'delivery'}]}]},selectedTruckId:'other-day',saveRoutesByDate(){},document:{getElementById(){return {innerText:''}}}};
+vm.createContext(dateContext);
+vm.runInContext(extract('ensureDateDataExists','function saveRoutesByDate'),dateContext);
+dateContext.ensureDateDataExists('new-day');
+assert.equal(dateContext.routesByDate['new-day'].length,0);
+assert.equal(dateContext.selectedTruckId,null);
+dateContext.ensureDateDataExists('saved');
+assert.equal(dateContext.routesByDate.saved[0].stops[0].id,'delivery');
+assert.equal(dateContext.selectedTruckId,'existing');
+let baseLayers,options;
+const mapContext={DEFAULT_DEPOT:{lat:0,lng:0},L:{map(){return {setView(){return this}}},tileLayer(url,opts){return {url,opts,addTo(){return this}}},control:{layers(layers,overlay,opts){baseLayers=layers;options=opts;return {addTo(){}}}}}};
+mapContext.CARTO_KEY='mock-carto';
+vm.createContext(mapContext);
+vm.runInContext(extract('initMap','function switchTab'),mapContext);
+mapContext.initMap();
+assert.equal(Object.keys(baseLayers).length,2);
+assert.ok(baseLayers['Foto / satélite'].url.includes('/tile/{z}/{y}/{x}'));
+assert.equal(options.collapsed,false);
+assert.ok(!html.includes('<section class="dispatch-heading"'));
+assert.ok(!html.includes('body:has(.win-floating-window'));
+console.log('OK: JS syntax; empty new days; saved deliveries preserved; selection reset; two map layers; heading and dimming veil removed.');

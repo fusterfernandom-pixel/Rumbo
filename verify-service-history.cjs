@@ -1,0 +1,16 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const ctx={crypto:require('node:crypto'),esc:s=>String(s).replaceAll('<','&lt;')};vm.createContext(ctx);
+vm.runInContext(fs.readFileSync('service-history.js','utf8'),ctx);
+const service={done:true,performed:'2026-11-25'};
+let history=ctx.buildServiceHistory({},service,'Cambio de filtros');
+assert.equal(history.length,1);assert.equal(history[0].date,service.performed);
+const existing={serviceHistory:history};
+assert.equal(ctx.buildServiceHistory(existing,service,'Cambio de filtros').length,1);
+assert.equal(ctx.buildServiceHistory(existing,service,'').length,1);
+assert.equal(ctx.buildServiceHistory(existing,{done:false,performed:'2027-01-01'},'Pendiente').length,1);
+history=ctx.buildServiceHistory(existing,{done:true,performed:'2027-01-01'},'Frenos');
+assert.equal(history.length,2);assert.equal(history[0].comments,'Cambio de filtros');
+assert.equal(existing.serviceHistory.length,1);
+const detail=ctx.serviceHistoryMarkup({serviceHistory:[{date:'2026-11-25',comments:'<script>texto'}]});
+assert.ok(detail.includes('25/11/2026'));assert.ok(!detail.includes('<script>'));
+console.log('PASS: dated history retained, repeated saves deduplicated, unconfirmed services excluded, previous records unchanged, display escaped.');
