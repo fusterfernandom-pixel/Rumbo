@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <Product Id="*" Name="Rumbo" Language="3082" Codepage="1252" Version="$(var.Version)"
+           Manufacturer="Rumbo" UpgradeCode="C455FB12-65FF-4DDC-B122-962CFFE30909">
+    <Package InstallerVersion="500" Compressed="yes" InstallScope="perUser" InstallPrivileges="limited"
+             Description="Rumbo para Windows" Comments="Tu operación, bajo control." SummaryCodepage="1252" />
+    <MajorUpgrade DowngradeErrorMessage="Ya tenés una versión más reciente de Rumbo."
+                  Schedule="afterInstallInitialize" />
+    <MediaTemplate EmbedCab="yes" />
+    <Icon Id="Rumbo.ico" SourceFile="..\assets\LogisticsPro.ico" />
+    <Binary Id="RumboLogo" SourceFile="..\assets\LogisticsPro.ico" />
+    <Property Id="ARPPRODUCTICON" Value="Rumbo.ico" />
+    <Property Id="ARPNOMODIFY" Value="1" />
+    <Property Id="MSIRESTARTMANAGERCONTROL" Value="DisableShutdown" />
+    <Property Id="DOTNET_RELEASE">
+      <RegistrySearch Id="CheckNet" Root="HKLM" Key="SOFTWARE\Microsoft\NET Framework Setup\NDP\v4\Full"
+                      Name="Release" Type="raw" Win64="no" />
+    </Property>
+    <Property Id="WEBVIEW_MACHINE">
+      <RegistrySearch Id="CheckWebViewMachine" Root="HKLM"
+        Key="SOFTWARE\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}" Name="pv" Type="raw" Win64="no" />
+    </Property>
+    <Property Id="WEBVIEW_USER">
+      <RegistrySearch Id="CheckWebViewUser" Root="HKCU"
+        Key="SOFTWARE\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}" Name="pv" Type="raw" Win64="no" />
+    </Property>
+    <Condition Message="Rumbo requiere Windows 10 o posterior.">Installed OR VersionNT &gt;= 603</Condition>
+    <Condition Message="Instalá .NET Framework 4.8 desde Microsoft y volvé a ejecutar el instalador de Rumbo.">
+      Installed OR DOTNET_RELEASE &gt;= "#528040"
+    </Condition>
+    <Condition Message="Instalá Microsoft Edge WebView2 Runtime (Evergreen) desde https://go.microsoft.com/fwlink/p/?LinkId=2124703 y volvé a abrir el instalador de Rumbo.">
+      Installed OR (WEBVIEW_MACHINE AND WEBVIEW_MACHINE &lt;&gt; "0.0.0.0") OR (WEBVIEW_USER AND WEBVIEW_USER &lt;&gt; "0.0.0.0")
+    </Condition>
+    <Directory Id="TARGETDIR" Name="SourceDir">
+      <Directory Id="DesktopFolder" />
+      <Directory Id="ProgramMenuFolder" />
+      <Directory Id="LocalAppDataFolder">
+          <Directory Id="INSTALLFOLDER" Name="Rumbo.Desktop">
+            <Component Id="RumboClient" Guid="720C59B0-C3D0-49FE-9C0F-04245A867F88">
+              <File Id="RumboExe" Source="Rumbo.exe" />
+              <File Id="WebCore" Source="Microsoft.Web.WebView2.Core.dll" />
+              <File Id="WebForms" Source="Microsoft.Web.WebView2.WinForms.dll" />
+              <File Id="WebLoader" Source="WebView2Loader.dll" />
+              <File Id="Licencias" Source="Licencias.txt" />
+              <RegistryValue Root="HKCU" Key="Software\Rumbo\Desktop" Name="Product" Value="[ProductCode]" Type="string" KeyPath="yes" />
+              <RegistryValue Root="HKCU" Key="Software\Rumbo\Desktop" Name="Executable" Value="[#RumboExe]" Type="string" />
+              <Shortcut Id="DesktopRumbo" Directory="DesktopFolder" Name="Rumbo" Description="Tu operación, bajo control."
+                        Target="[#RumboExe]" WorkingDirectory="INSTALLFOLDER" Icon="Rumbo.ico" />
+              <Shortcut Id="StartRumbo" Directory="ProgramMenuFolder" Name="Rumbo" Description="Tu operación, bajo control."
+                        Target="[#RumboExe]" WorkingDirectory="INSTALLFOLDER" Icon="Rumbo.ico" />
+              <RemoveFolder Id="RumboFolderCleanup" Directory="INSTALLFOLDER" On="uninstall" />
+            </Component>
+          </Directory>
+      </Directory>
+    </Directory>
+    <Feature Id="Desktop" Title="Rumbo" Level="1">
+      <ComponentRef Id="RumboClient" />
+    </Feature>
+    <UIRef Id="WixUI_Common" />
+    <UI>
+      <TextStyle Id="WixUI_Font_Normal" FaceName="Segoe UI" Size="9" />
+      <TextStyle Id="WixUI_Font_Bigger" FaceName="Segoe UI" Size="12" />
+      <TextStyle Id="WixUI_Font_Title" FaceName="Segoe UI" Size="9" Bold="yes" />
+      <TextStyle Id="RumboTitle" FaceName="Segoe UI" Size="14" Bold="yes" />
+      <Property Id="DefaultUIFont" Value="WixUI_Font_Normal" />
+      <DialogRef Id="ErrorDlg" />
+      <DialogRef Id="FilesInUse" />
+      <DialogRef Id="MsiRMFilesInUse" />
+      <DialogRef Id="PrepareDlg" />
+      <DialogRef Id="ProgressDlg" />
+      <DialogRef Id="FatalError" />
+      <DialogRef Id="UserExit" />
+      <DialogRef Id="ResumeDlg" />
+      <Dialog Id="InstallRumbo" Width="325" Height="170" Title="Rumbo para Windows">
+        <Control Id="Logo" Type="Icon" X="16" Y="16" Width="35" Height="35" IconSize="48" FixedSize="yes" Text="RumboLogo" />
+        <Control Id="Title" Type="Text" X="62" Y="16" Height="23" Width="245" Transparent="yes" Text="{\RumboTitle}Instalar Rumbo" />
+        <Control Id="Info" Type="Text" X="62" Y="48" Height="41" Width="242"
+                 Text="Se instalará Rumbo para tu usuario de Windows y se crearán accesos en el escritorio y el menú Inicio." />
+        <Control Id="Network" Type="Text" X="62" Y="91" Height="32" Width="240"
+                 Text="Para trabajar, conectate a la red de la empresa e ingresá con tu usuario habitual." />
+        <Control Id="Line" Type="Line" X="0" Y="129" Height="1" Width="325" />
+        <Control Id="Install" Type="PushButton" X="161" Y="140" Width="69" Height="19" Default="yes" Text="Instalar">
+          <Publish Event="EndDialog" Value="Return">1</Publish>
+        </Control>
+        <Control Id="Cancel" Type="PushButton" X="239" Y="140" Width="69" Height="19" Cancel="yes" Text="Cancelar">
+          <Publish Event="EndDialog" Value="Exit">1</Publish>
+        </Control>
+      </Dialog>
+      <Dialog Id="RumboDone" Width="300" Height="125" Title="Rumbo para Windows">
+        <Control Id="Title" Type="Text" X="19" Y="15" Height="24" Width="265" Text="{\RumboTitle}Rumbo ya está instalado" />
+        <Control Id="Info" Type="Text" X="19" Y="48" Height="36" Width="265"
+                 Text="Abrí Rumbo desde el escritorio o desde el menú Inicio de Windows." />
+        <Control Id="Done" Type="PushButton" X="210" Y="93" Width="70" Height="19" Default="yes" Cancel="yes" Text="Finalizar">
+          <Publish Event="EndDialog" Value="Return">1</Publish>
+        </Control>
+      </Dialog>
+      <InstallUISequence>
+        <Show Dialog="InstallRumbo" Before="ProgressDlg">NOT Installed</Show>
+        <Show Dialog="RumboDone" OnExit="success">NOT Installed</Show>
+      </InstallUISequence>
+      <AdminUISequence>
+        <Show Dialog="RumboDone" OnExit="success">1</Show>
+      </AdminUISequence>
+    </UI>
+  </Product>
+</Wix>

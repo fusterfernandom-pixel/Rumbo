@@ -1,0 +1,40 @@
+Rumbo para Windows
+Tu operación, bajo control.
+
+Instalación
+
+1. Iniciá sesión en Windows con la cuenta que va a usar Rumbo.
+2. Abrí el archivo Instalar-Rumbo.msi que recibiste de tu administrador.
+3. Elegí Instalar y después Finalizar.
+4. Conectate a la red de la empresa. Abrí Rumbo desde el escritorio o el menú Inicio.
+5. Ingresá con tu usuario y contraseña habituales de Rumbo.
+
+Cada usuario de Windows debe instalarlo en cada PC que use. Si varias personas
+comparten una cuenta de Windows, pueden abrir la misma instalación y entrar
+con sus respectivas cuentas de Rumbo.
+
+Requisitos
+
+Windows 10 u 11, .NET Framework 4.8 y Microsoft Edge WebView2 Runtime.
+Si el instalador indica que falta algún componente, pedile a tu administrador
+que lo instale desde Microsoft. Internet es necesario para los mapas y las rutas.
+
+El servidor central debe estar encendido y conectado a la red de la empresa.
+Si no podés iniciar sesión, comprobá la conexión y consultá con tu administrador.
+El programa conserva los datos de la empresa en el servidor.
+
+Actualizaciones automáticas
+
+Si tenés la primera versión de Rumbo (1.0.0), cerrala y ejecutá este
+instalador una vez. No hace falta desinstalarla.
+
+Cada vez que abras Rumbo, comprobará si hay una versión nueva en la red
+de la empresa. Si hay una, esperá mientras se descarga, se verifica y se
+instala. Rumbo volverá a abrirse solo. Si ya lo tenías abierto, guardá
+tu trabajo y volvé a abrirlo cuando quieras recibir la actualización.
+
+Si no se puede consultar la versión o la descarga falla, Rumbo conserva
+la versión instalada y vuelve a intentarlo en el próximo inicio.
+La conexión al servidor sigue siendo necesaria para trabajar con tus datos.
+
+Para desinstalar, buscá Rumbo en Aplicaciones dentro de Configuración de Windows.
